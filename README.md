@@ -1,166 +1,77 @@
 # Daily Quote API
 
-A beginner-friendly backend API that serves daily quotes. Built with Node.js and Express, featuring multiple quote sources, caching, and easy deployment.
+A small REST API that serves daily, random, and category-filtered quotes. It is built with Node.js and Express.
 
-## Project Overview
+## Quote source
 
-**Project Duration:** April 2026 - May 2026
+Quotes are stored locally in `data/quotes.json`. The API does not depend on an external quote service or database. The daily endpoint selects a quote from this file using the day of the year; the random and category endpoints choose from the matching local quotes.
 
-Daily Quote API is a lightweight, beginner-friendly REST API that delivers inspiring daily quotes. Perfect for learning backend development basics including routing, middleware, caching, and API design.
+## Run the API
 
-## Features
+Requirements: Node.js and npm.
 
-- **Daily Quote Endpoint:** Get today's featured quote
-- **Random Quote Endpoint:** Fetch a random quote from the database
-- **Quote by Category:** Filter quotes by category (inspiration, success, motivation, etc.)
-- **Quote Database:** Pre-loaded with 100+ quotes
-- **Caching:** Daily quotes cached to improve performance
-- **CORS Support:** Enable cross-origin requests
-- **Error Handling:** Comprehensive error management
-- **Logging:** Request logging with timestamps
-- **Environment Configuration:** Easy setup with .env files
-- **API Documentation:** Built-in route documentation
-
-## Tech Stack
-
-### Backend
-- **Node.js** - JavaScript runtime
-- **Express.js** - Web framework
-- **JavaScript/TypeScript** - Programming language
-- **dotenv** - Environment variable management
-- **cors** - Cross-Origin Resource Sharing
-
-### Database
-- **JSON File Storage** - Simple quote database (for beginners)
-- **Optional: SQLite** - Lightweight database
-
-### Development
-- **Nodemon** - Auto-reload during development
-- **Morgan** - HTTP request logger
-
-## Installation
-
-```bash
-# Clone repository
-git clone https://github.com/naguditricia880-max/Daily-Quote-API.git
-
-# Navigate to project
-cd Daily-Quote-API
-
-# Install dependencies
+```sh
 npm install
-
-# Create environment file
-cp .env.example .env
-
-# Start development server
-npm run dev
+npm start
 ```
 
-Server runs on `http://localhost:3000`
+By default, the server listens at `http://localhost:3000`. To use another port, set `PORT` in a `.env` file (for example, `PORT=3001`). The server loads values from this file.
 
-## API Endpoints
+There is currently no frontend; use the API URLs below directly or call them from your own application.
 
-### Get Today's Quote
-```
-GET /api/quote/today
-```
-Returns the daily featured quote
+## Endpoints
 
-### Get Random Quote
-```
-GET /api/quote/random
-```
-Returns a random quote from the database
+| Method and path | Description |
+| --- | --- |
+| `GET /` | Welcome message and endpoint list |
+| `GET /health` | Server status, timestamp, and uptime |
+| `GET /api/quote/today` | Quote selected for today |
+| `GET /api/quote/random` | A randomly selected quote |
+| `GET /api/quote/category/:category` | A random quote in the requested category |
+| `GET /api/quote?page=1&limit=10` | Paginated quotes |
+| `GET /api/stats` | Total quotes, categories, and uptime |
 
-### Get Quote by Category
-```
-GET /api/quote/category/:category
-```
-Returns a random quote from specified category
+Category matching is case-insensitive. For example:
 
-### Get All Quotes
+```sh
+curl http://localhost:3000/api/quote/category/Motivation
 ```
-GET /api/quotes
-```
-Returns all available quotes (with pagination)
 
-### Get Quote Stats
-```
-GET /api/stats
-```
-Returns API statistics
+## Quote response
 
-## Example Response
+Successful quote endpoints return JSON with `success`, `data`, and a response `timestamp`. For example:
 
 ```json
 {
-  "id": 1,
-  "quote": "The only way to do great work is to love what you do.",
-  "author": "Steve Jobs",
-  "category": "inspiration",
-  "date": "2026-04-01"
+  "success": true,
+  "data": {
+    "id": 4,
+    "quote": "It is during our darkest moments that we must focus to see the light.",
+    "author": "Aristotle",
+    "category": "motivation",
+    "isTodaysQuote": true
+  },
+  "timestamp": "2026-12-09T11:51:41.793Z"
 }
 ```
 
-## Project Structure
+The `isTodaysQuote` field is included in the daily quote response.
 
-```
-Daily-Quote-API/
-├── src/
-│   ├── server.js
-│   ├── routes/
-│   │   └── quotes.js
-│   ├── controllers/
-│   │   └── quoteController.js
-│   ├── middleware/
-│   │   └── errorHandler.js
-│   └── data/
-│       └── quotes.json
-├── .env.example
-├── package.json
-└── README.md
+The list endpoint returns the quotes in `data` and pagination details in `pagination`. `page` defaults to `1`, and `limit` defaults to `10`:
+
+```sh
+curl "http://localhost:3000/api/quote?page=1&limit=10"
 ```
 
-## Environment Variables
+## Errors
 
-```env
-PORT=3000
-NODE_ENV=development
-LOG_LEVEL=info
-CACHE_DURATION=86400
+An unknown category or route returns HTTP `404` and a JSON error. For example:
+
+```json
+{
+  "success": false,
+  "error": "No quotes found for category: unknown"
+}
 ```
 
-## Running with Startup Script
-
-To run this API automatically when you log in:
-
-**Windows:**
-1. Create a task in Task Scheduler
-2. Set trigger: "At log on"
-3. Set action: Run `npm start` from this directory
-
-**Linux/Mac:**
-Add to crontab:
-```
-@reboot cd /path/to/Daily-Quote-API && npm start
-```
-
-## Learning Outcomes
-
-This project teaches you:
-- Express.js routing and middleware
-- RESTful API design
-- Error handling in Node.js
-- Environment configuration
-- File-based data management
-- CORS and security basics
-- Request/response handling
-
-## License
-
-MIT - Open source
-
----
-
-**Developed by:** Tricia Nagudi
+If the API process is not running or cannot be reached, the client receives a connection error rather than an API JSON response. Server-side quote-loading errors are returned as HTTP `500` JSON responses.

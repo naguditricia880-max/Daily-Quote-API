@@ -3,7 +3,7 @@ const path = require("path");
 
 // Load quotes from JSON file
 function loadQuotes() {
-  const quotesPath = path.join(__dirname, "../data/quotes.json");
+  const quotesPath = path.join(__dirname, "../../data/quotes.json");
   const data = fs.readFileSync(quotesPath, "utf8");
   return JSON.parse(data);
 }
